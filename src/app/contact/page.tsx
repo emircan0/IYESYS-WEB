@@ -1,225 +1,212 @@
-'use client'
+import type { Metadata } from 'next'
+import { ArrowRight, Briefcase, Clock, Mail, MapPin, Rocket, Wrench } from 'lucide-react'
 
-import React from 'react'
-import { Mail, Phone, MapPin, Send, CheckCircle, AlertCircle, ArrowRight } from 'lucide-react'
+export const metadata: Metadata = {
+  title: 'İletişim',
+  description:
+    'IYESYS ile iletişime geçin. Demo talepleri, teknik sorular ve iş birliği başvuruları için info@iyesys.com adresine doğrudan e-posta gönderin.',
+  alternates: { canonical: '/contact' },
+  openGraph: {
+    type: 'website',
+    locale: 'tr_TR',
+    url: '/contact',
+    siteName: 'IYESYS',
+    title: 'İletişim | IYESYS',
+    description:
+      'Demo talepleri, teknik sorular ve iş birliği başvuruları için IYESYS ekibine doğrudan e-posta gönderin.',
+  },
+}
 
-export default function Contact() {
-  const [status, setStatus] = React.useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-  const [errorMessage, setErrorMessage] = React.useState('');
+const EMAIL = 'info@iyesys.com'
 
-  const contactInfo = [
-    {
-      icon: <Mail className="w-5 h-5" />,
-      title: "E-posta",
-      content: "info@iyesys.com",
-      link: "mailto:info@iyesys.com"
-    },
-    {
-      icon: <MapPin className="w-5 h-5" />,
-      title: "Adres",
-      content: "İstanbul, Türkiye",
-      link: null
-    }
-  ]
+function buildMailto(subject: string, body?: string) {
+  // URLSearchParams encodes spaces as "+", which mail clients render literally.
+  // encodeURIComponent keeps the subject and body readable in every client.
+  const query = [`subject=${encodeURIComponent(subject)}`]
+  if (body) query.push(`body=${encodeURIComponent(body)}`)
+  return `mailto:${EMAIL}?${query.join('&')}`
+}
 
-  const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setStatus('loading');
+const MESSAGE_TEMPLATE = [
+  'Merhaba IYESYS ekibi,',
+  '',
+  'Firma / Kurum:',
+  'İlgili kişi:',
+  'Telefon:',
+  'İlgilendiğim çözüm:',
+  '',
+  'Talebim:',
+  '',
+].join('\r\n')
 
-    const formData = new FormData(e.currentTarget);
-    const data = {
-      name: formData.get('name'),
-      email: formData.get('email'),
-      phone: formData.get('phone'),
-      subject: formData.get('subject'),
-      message: formData.get('message'),
-    };
+const PRIMARY_MAILTO = buildMailto('IYESYS - İletişim Talebi', MESSAGE_TEMPLATE)
 
-    try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
+const topics = [
+  {
+    icon: Rocket,
+    title: 'Demo ve Keşif Görüşmesi',
+    desc: 'Sahanıza uygun çözümü birlikte belirleyelim; kısa bir keşif görüşmesiyle başlayalım.',
+    subject: 'Demo ve Keşif Görüşmesi Talebi',
+  },
+  {
+    icon: Wrench,
+    title: 'Teknik Destek ve Entegrasyon',
+    desc: 'Mevcut kamera, otomasyon veya yazılım altyapınızla ilgili teknik sorularınızı iletin.',
+    subject: 'Teknik Destek ve Entegrasyon Sorusu',
+  },
+  {
+    icon: Briefcase,
+    title: 'İş Birliği ve Tedarik',
+    desc: 'Bayilik, tedarik, proje ortaklığı ve kurumsal iş birliği başvuruları için yazın.',
+    subject: 'İş Birliği ve Tedarik Talebi',
+  },
+]
 
-      if (response.ok) {
-        setStatus('success');
-      } else {
-        const errorData = await response.json();
-        setErrorMessage(errorData.error || 'Mesaj gönderilemedi.');
-        setStatus('error');
-      }
-    } catch (error) {
-      setErrorMessage('Bağlantı hatası oluştu.');
-      setStatus('error');
-    }
-  };
-
+export default function ContactPage() {
   return (
-    <div className="min-h-screen bg-slate-50 pt-32 pb-20">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+    <div className="min-h-screen bg-slate-50 pt-32 pb-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+
         {/* Header */}
-        <div className="max-w-3xl mb-16">
-          <h1 className="text-4xl md:text-5xl font-bold text-black mb-6 tracking-tight">
-            İletişim
+        <div className="mb-14 max-w-3xl">
+          <div className="mb-6 flex items-center gap-3">
+            <span className="h-px w-8 bg-black" />
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-black">İletişim</span>
+          </div>
+          <h1 className="mb-6 text-4xl font-bold tracking-tight text-black md:text-5xl">
+            Projenizi birlikte konuşalım
           </h1>
-          <p className="text-lg text-slate-600 leading-relaxed">
-            Kurumsal çözümlerimiz, demo talepleriniz veya iş birliği fırsatları için uzman ekibimizle iletişime geçin.
+          <p className="text-lg leading-relaxed text-slate-600">
+            Kurumsal çözümlerimiz, demo talepleriniz veya iş birliği fırsatları için doğrudan bize yazın.
+            Mesajınız uzman ekibimize ulaşır ve en kısa sürede değerlendirilir.
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-12 gap-12 lg:gap-20">
-          
-          {/* Sol Kolon - İletişim Bilgileri */}
-          <div className="lg:col-span-4 space-y-10">
-            <div>
-              <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-6 border-b border-slate-200 pb-3">
-                İletişim Bilgileri
-              </h3>
-              <div className="flex flex-col gap-8">
-                {contactInfo.map((info, idx) => (
-                  <div key={idx} className="flex items-start gap-4">
-                    <div className="flex-shrink-0 w-10 h-10 rounded-sm bg-black text-white flex items-center justify-center mt-1">
-                      {info.icon}
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-black text-base mb-1">{info.title}</h4>
-                      {info.link ? (
-                        <a href={info.link} className="text-slate-600 hover:text-black transition-colors font-medium">
-                          {info.content}
-                        </a>
-                      ) : (
-                        <p className="text-slate-600 font-medium">{info.content}</p>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+        {/* Primary CTA + contact details */}
+        <div className="grid gap-6 lg:grid-cols-12">
 
-            <div>
-              <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-6 border-b border-slate-200 pb-3">
-                Destek Saatleri
-              </h3>
-              <div className="bg-white p-6 rounded-md border border-slate-200">
-                <p className="text-slate-600 font-medium leading-relaxed">
-                  Pazartesi - Cuma<br/>
-                  <span className="text-black font-bold">09:00 - 18:00</span>
+          <div className="lg:col-span-7">
+            <div className="flex h-full flex-col justify-between rounded-sm bg-black p-8 sm:p-10 md:p-12">
+              <div>
+                <div className="mb-8 flex h-12 w-12 items-center justify-center rounded-sm bg-white/10 text-white">
+                  <Mail className="h-6 w-6" />
+                </div>
+                <h2 className="text-3xl font-bold leading-tight tracking-tight text-white md:text-4xl">
+                  Bize e-posta gönderin
+                </h2>
+                <p className="mt-5 max-w-xl leading-relaxed text-slate-300">
+                  Butona tıkladığınızda e-posta uygulamanız hazır bir şablonla açılır.
+                  Firma bilgilerinizi ve ihtiyacınızı kısaca ekleyip göndermeniz yeterli.
+                </p>
+              </div>
+
+              <div className="mt-10">
+                <a
+                  href={PRIMARY_MAILTO}
+                  className="group flex w-full items-center justify-between gap-6 rounded-sm bg-white px-6 py-5 transition-colors hover:bg-slate-200 sm:inline-flex sm:w-auto"
+                >
+                  <span className="flex flex-col text-left">
+                    <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">
+                      E-posta Gönder
+                    </span>
+                    <span className="mt-1 text-lg font-bold tracking-tight text-black">{EMAIL}</span>
+                  </span>
+                  <ArrowRight className="h-5 w-5 shrink-0 text-black transition-transform group-hover:translate-x-1" />
+                </a>
+                <p className="mt-6 text-sm font-medium text-slate-400">
+                  Hafta içi ulaşan mesajlara genellikle 1 iş günü içinde dönüş yapıyoruz.
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Sağ Kolon - Form */}
-          <div className="lg:col-span-8">
-            <div className="bg-white rounded-md p-8 md:p-12 shadow-sm border border-slate-200">
-              
-              {/* Başarı Mesajı */}
-              {status === 'success' ? (
-                <div className="text-center py-16">
-                  <div className="w-16 h-16 bg-black text-white rounded-full flex items-center justify-center mx-auto mb-6">
-                    <CheckCircle className="w-8 h-8" />
-                  </div>
-                  <h2 className="text-2xl font-bold text-black mb-3">Talebiniz Alındı</h2>
-                  <p className="text-slate-600 mb-8 max-w-md mx-auto">
-                    İletişim bilgileriniz bize ulaştı. İlgili birimimiz en kısa sürede sizinle iletişime geçecektir.
-                  </p>
-                  <button
-                    onClick={() => setStatus('idle')}
-                    className="inline-flex items-center justify-center px-6 py-3 bg-slate-100 text-black font-bold rounded-sm hover:bg-slate-200 transition-colors"
-                  >
-                    Yeni Mesaj Gönder
-                  </button>
+          <div className="flex flex-col gap-6 lg:col-span-5">
+            <a
+              href={`mailto:${EMAIL}`}
+              className="group rounded-sm border border-slate-200 bg-white p-6 transition-colors hover:border-black"
+            >
+              <div className="flex items-start gap-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-black text-white">
+                  <Mail className="h-5 w-5" />
                 </div>
-              ) : (
-                <form onSubmit={handleFormSubmit} className="space-y-6">
-                  <div className="grid md:grid-cols-2 gap-6">
-                    <div>
-                      <label className="block text-sm font-bold text-black mb-2">Ad Soyad <span className="text-red-500">*</span></label>
-                      <input
-                        id="name"
-                        type="text"
-                        name="name"
-                        required
-                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-sm focus:bg-white focus:ring-1 focus:ring-black focus:border-black outline-none transition-all text-black" 
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-bold text-black mb-2">Kurumsal E-posta <span className="text-red-500">*</span></label>
-                      <input
-                        id="email"
-                        type="email"
-                        name="email"
-                        required
-                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-sm focus:bg-white focus:ring-1 focus:ring-black focus:border-black outline-none transition-all text-black" 
-                      />
-                    </div>
-                  </div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">E-posta</h3>
+                  <p className="mt-2 font-bold tracking-tight text-black">{EMAIL}</p>
+                </div>
+                <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-slate-300 transition-all group-hover:translate-x-1 group-hover:text-black" />
+              </div>
+            </a>
 
-                  <div className="grid md:grid-cols-2 gap-6">
-                    <div>
-                      <label className="block text-sm font-bold text-black mb-2">Telefon</label>
-                      <input
-                        id="phone"
-                        type="tel"
-                        name="phone"
-                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-sm focus:bg-white focus:ring-1 focus:ring-black focus:border-black outline-none transition-all text-black" 
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-bold text-black mb-2">Konu / Şirket Adı</label>
-                      <input
-                        id="subject"
-                        type="text"
-                        name="subject"
-                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-sm focus:bg-white focus:ring-1 focus:ring-black focus:border-black outline-none transition-all text-black" 
-                      />
-                    </div>
-                  </div>
+            <div className="rounded-sm border border-slate-200 bg-white p-6">
+              <div className="flex items-start gap-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-black text-white">
+                  <MapPin className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Adres</h3>
+                  <p className="mt-2 font-bold tracking-tight text-black">İstanbul, Türkiye</p>
+                </div>
+              </div>
+            </div>
 
-                  <div>
-                    <label className="block text-sm font-bold text-black mb-2">Mesajınız <span className="text-red-500">*</span></label>
-                    <textarea
-                      id="message"
-                      name="message"
-                      required
-                      rows={5}
-                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-sm focus:bg-white focus:ring-1 focus:ring-black focus:border-black outline-none transition-all text-black resize-y" 
-                    />
-                  </div>
-
-                  {status === 'error' && (
-                    <div className="p-4 bg-red-50 text-red-600 rounded-sm text-sm border border-red-100 flex items-center gap-2 font-medium">
-                      <AlertCircle className="w-4 h-4" /> {errorMessage}
-                    </div>
-                  )}
-
-                  <div className="flex flex-col sm:flex-row items-center justify-between pt-6 border-t border-slate-100 gap-4">
-                    <p className="text-xs text-slate-500 font-medium">
-                      <span className="text-red-500">*</span> İşaretli alanların doldurulması zorunludur.
-                    </p>
-                    <button
-                      type="submit"
-                      disabled={status === 'loading'}
-                      className="group flex items-center justify-center gap-2 px-8 py-3.5 bg-black text-white rounded-sm hover:bg-slate-800 transition-all font-bold w-full sm:w-auto disabled:opacity-50"
-                    >
-                      {status === 'loading' ? (
-                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                      ) : (
-                        <>
-                          <span>Talebi Gönder</span>
-                          <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </form>
-              )}
+            <div className="rounded-sm border border-slate-200 bg-white p-6">
+              <div className="flex items-start gap-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-black text-white">
+                  <Clock className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Destek Saatleri</h3>
+                  <p className="mt-2 font-medium leading-relaxed text-slate-600">
+                    Pazartesi - Cuma
+                    <br />
+                    <span className="font-bold text-black">09:00 - 18:00</span>
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
-          
         </div>
+
+        {/* Topic shortcuts */}
+        <div className="mt-20">
+          <h2 className="mb-6 border-b border-slate-200 pb-3 text-sm font-bold uppercase tracking-widest text-slate-400">
+            Hangi Konuda Yazmak İstiyorsunuz?
+          </h2>
+
+          <div className="grid gap-6 md:grid-cols-3">
+            {topics.map((topic) => {
+              const Icon = topic.icon
+              return (
+                <a
+                  key={topic.subject}
+                  href={buildMailto(topic.subject, MESSAGE_TEMPLATE)}
+                  className="group flex flex-col rounded-sm border border-slate-200 bg-white p-6 transition-colors hover:border-black"
+                >
+                  <div className="mb-6 flex h-10 w-10 items-center justify-center rounded-sm bg-black text-white">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="text-base font-bold tracking-tight text-black">{topic.title}</h3>
+                  <p className="mt-2 flex-1 text-sm font-medium leading-relaxed text-slate-600">{topic.desc}</p>
+                  <span className="mt-6 inline-flex items-center gap-2 border-t border-slate-100 pt-4 text-sm font-bold text-black">
+                    E-posta ile yazın
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </span>
+                </a>
+              )
+            })}
+          </div>
+        </div>
+
+        {/* Fallback for users without a mail client handler */}
+        <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-sm border border-slate-200 bg-white p-6 sm:flex-row sm:items-center">
+          <p className="text-sm font-medium leading-relaxed text-slate-600">
+            E-posta uygulamanız açılmıyor mu? Adresi kopyalayıp bize doğrudan yazabilirsiniz.
+          </p>
+          <span className="shrink-0 rounded-sm bg-slate-100 px-4 py-2 font-bold tracking-tight text-black">
+            {EMAIL}
+          </span>
+        </div>
+
       </div>
     </div>
   )
